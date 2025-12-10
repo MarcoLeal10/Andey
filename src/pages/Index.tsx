@@ -11,8 +11,10 @@ import { DesignatorFilter } from '@/components/inventory/DesignatorFilter';
 import { ConnectSheetsDialog } from '@/components/inventory/ConnectSheetsDialog';
 import { ImportExcelDialog } from '@/components/inventory/ImportExcelDialog';
 import { useInventoryStore } from '@/store/inventoryStore';
+import { useBackupStore } from '@/store/backupStore';
 import { Component } from '@/types/inventory';
-import { FileSpreadsheet } from 'lucide-react';
+import { FileSpreadsheet, Database } from 'lucide-react';
+import { toast } from 'sonner';
 
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -21,7 +23,8 @@ const Index = () => {
   const [selectedComponent, setSelectedComponent] = useState<Component | null>(null);
   const [quantityType, setQuantityType] = useState<'add' | 'deduct'>('deduct');
 
-  const { getSelectedVersion, getSelectedProject } = useInventoryStore();
+  const { getSelectedVersion, getSelectedProject, projects } = useInventoryStore();
+  const { createBackup } = useBackupStore();
   const selectedVersion = getSelectedVersion();
   const selectedProject = getSelectedProject();
 
@@ -51,7 +54,11 @@ const Index = () => {
   };
 
   const handleSheetsConnect = (spreadsheetId: string, sheetName: string) => {
+    createBackup(projects, 'Antes de conectar Google Sheets');
     console.log('Connected to Google Sheets:', { spreadsheetId, sheetName });
+    toast.success('Google Sheet vinculado', {
+      description: 'Los datos se sincronizarán localmente'
+    });
   };
 
   return (
@@ -82,6 +89,10 @@ const Index = () => {
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                 <FileSpreadsheet className="h-4 w-4" />
                 <span>Proyecto activo:</span>
+                <span className="flex items-center gap-1 text-xs px-2 py-0.5 bg-success/10 text-success rounded">
+                  <Database className="h-3 w-3" />
+                  Guardado localmente
+                </span>
               </div>
               <h2 className="text-2xl font-semibold">
                 {selectedProject?.name}
@@ -126,8 +137,7 @@ const Index = () => {
             </div>
             <h2 className="text-xl font-semibold mb-2">No hay proyecto seleccionado</h2>
             <p className="text-muted-foreground max-w-md">
-              Selecciona un proyecto y versión para ver el inventario de componentes,
-              o importa un archivo Excel para comenzar.
+              Crea un nuevo proyecto, selecciona uno existente, o importa un archivo Excel para comenzar.
             </p>
           </div>
         )}

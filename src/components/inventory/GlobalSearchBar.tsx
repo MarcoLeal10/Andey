@@ -3,6 +3,7 @@ import { Search, X, ExternalLink } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useInventoryStore } from '@/store/inventoryStore';
+import { useSettingsStore } from '@/store/settingsStore';
 import { cn } from '@/lib/utils';
 
 interface GlobalSearchBarProps {
@@ -13,6 +14,7 @@ export function GlobalSearchBar({ onNavigate }: GlobalSearchBarProps) {
   const [query, setQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const { getAllComponents, setSelectedProject, setSelectedVersion } = useInventoryStore();
+  const { settings } = useSettingsStore();
 
   const allComponents = getAllComponents();
 
@@ -36,8 +38,8 @@ export function GlobalSearchBar({ onNavigate }: GlobalSearchBarProps) {
   };
 
   const getQuantityStatus = (quantity: number) => {
-    if (quantity <= 5) return 'low';
-    if (quantity <= 20) return 'warning';
+    if (quantity <= settings.lowStockThreshold) return 'low';
+    if (quantity <= settings.warningStockThreshold) return 'warning';
     return 'ok';
   };
 
