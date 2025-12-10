@@ -1,15 +1,17 @@
 import { useInventoryStore } from '@/store/inventoryStore';
+import { useSettingsStore } from '@/store/settingsStore';
 import { Package, AlertTriangle, Layers, Box } from 'lucide-react';
 
 export function StatsCards() {
   const { getSelectedVersion } = useInventoryStore();
+  const { settings } = useSettingsStore();
   const version = getSelectedVersion();
 
   if (!version) return null;
 
   const totalComponents = version.components.length;
   const totalUnits = version.components.reduce((sum, c) => sum + c.labStock, 0);
-  const lowStock = version.components.filter(c => c.labStock <= 5).length;
+  const lowStock = version.components.filter(c => c.labStock <= settings.lowStockThreshold).length;
 
   const uniqueDesignators = new Set(version.components.map(c => c.designator.split(',')[0].trim().replace(/[0-9]/g, ''))).size;
 

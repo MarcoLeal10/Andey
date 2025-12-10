@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Minus, Plus, ArrowUpDown, AlertTriangle, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useInventoryStore } from '@/store/inventoryStore';
+import { useSettingsStore } from '@/store/settingsStore';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -31,6 +32,7 @@ export function ComponentTable({ components, onDeduct, onAdd, designatorFilter }
   const [sortField, setSortField] = useState<SortField>('description');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const { deleteComponent } = useInventoryStore();
+  const { settings } = useSettingsStore();
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -70,8 +72,8 @@ export function ComponentTable({ components, onDeduct, onAdd, designatorFilter }
   });
 
   const getQuantityStatus = (quantity: number) => {
-    if (quantity <= 5) return 'low';
-    if (quantity <= 20) return 'warning';
+    if (quantity <= settings.lowStockThreshold) return 'low';
+    if (quantity <= settings.warningStockThreshold) return 'warning';
     return 'ok';
   };
 
